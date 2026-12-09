@@ -70,6 +70,7 @@ plugins:
 include: [_pages]
 exclude:
   - bin
+  - material
   - Gemfile
   - Gemfile.lock
   - LICENSE
@@ -77,7 +78,6 @@ exclude:
   - vendor
   - node_modules
   - "*.code-workspace"
-  - assets/pdf/sections
   - assets/pdf/*.tex
   - assets/pdf/*.aux
   - assets/pdf/*.fdb_latexmk
