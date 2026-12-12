@@ -440,6 +440,7 @@
   li {
     padding: 0.3rem 0;
     font-size: 0.95rem;
+    font-weight: 500;
 
     a {
       color: var(--color-accent);
@@ -453,6 +454,7 @@
 
   &.home-list-news li {
     display: list-item;
+    font-weight: 400;
 
     .highlight-date {
       margin-right: 0.5rem;
