@@ -16,37 +16,26 @@
 <meta property="og:url" content="https://shubhamkaushik.com/projects/texbench/">
 <meta property="og:image" content="https://shubhamkaushik.com/assets/img/texbench_architecture.png">
 <meta property="og:locale" content="en">
-<meta name="twitter:card" content="summary_large_image">
-<meta name="twitter:site" content="@shubhamsudo">
 
-<meta name="color-scheme" content="light dark">
-<meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)">
-<meta name="theme-color" content="#0b0f17" media="(prefers-color-scheme: dark)">
+<meta name="color-scheme" content="light">
+<meta name="theme-color" content="#ffffff">
 <link rel="icon" href="/assets/img/favicon.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="/assets/img/apple-touch-icon.png">
 
-<script>
-  (function () {
-    var root = document.documentElement;
-    root.classList.add("js");
-    try {
-      var theme = localStorage.getItem("theme");
-      if (theme) root.dataset.theme = theme;
-    } catch (e) {}
-  })();
-</script>
+<script>document.documentElement.classList.add("js");</script>
 
-<link rel="preload" href="/assets/fonts/inter-latin.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="/assets/css/main.css?18337cf91895a162993a8802a9619a57">
-<script src="/assets/js/site.js?4fa55947b65408e3b8d254b96f82123a" defer></script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital@0;1&display=swap">
+<link rel="stylesheet" href="/assets/css/main.css?b8fd5c393c8543fc810a4482a87718da">
+<script src="/assets/js/site.js?a38a532e61a0b8a44018b66886d48246" defer></script>
 
 </head>
 <body>
-  <a class="skip-link" href="#main">Skip to content</a>
+<a class="skip-link" href="#main">Skip to content</a>
   <header class="site-header">
   <div class="container site-header-inner">
     <a class="site-brand" href="/">Shubham Kaushik</a>
-
     <button class="icon-button nav-toggle" type="button" aria-expanded="false" aria-controls="site-nav" aria-label="Open menu" data-nav-toggle>
       <svg class="icon icon-open" viewBox="0 0 24 24" aria-hidden="true" focusable="false" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 6h16M4 12h16M4 18h16"/></svg>
 
@@ -56,28 +45,15 @@
 
     <nav class="site-nav" id="site-nav" aria-label="Main">
       <ul class="site-nav-list">
-        <li><a href="/">About</a></li>
         <li><a href="/publications/">Publications</a></li>
-        <li><a href="/talks/">Talks</a></li>
-        <li><a href="/assets/pdf/ShubhamKaushik-CV.pdf">CV</a></li>
       </ul>
     </nav>
-
-    <button class="icon-button theme-toggle" type="button" aria-label="Toggle dark mode" data-theme-toggle>
-      <svg class="icon icon-moon" viewBox="0 0 24 24" aria-hidden="true" focusable="false" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/></svg>
-
-      <svg class="icon icon-sun" viewBox="0 0 24 24" aria-hidden="true" focusable="false" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2m-7.07-17.07 1.41 1.41m11.32 11.32 1.41 1.41M2 12h2m16 0h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/></svg>
-
-    </button>
   </div>
 </header>
 
   <main id="main" class="container site-main">
     <article class="page">
   <header class="page-header">
-    <a class="back-link" href="/projects/"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M19 12H5m7 7-7-7 7-7"/></svg>
- All projects</a>
-    <span class="eyebrow">Published</span>
     <h1 class="page-title">TexBench</h1>
     <p class="page-lead">Benchmark RocksDB, Cassandra, ScyllaDB, and Redis side by side on one workload, described in plain English. VLDB 2026 demo.</p>
   </header>
@@ -101,12 +77,6 @@
 
 <p>Writing a workload specification by hand still takes expertise, so TexBench integrates an <strong>LLM plugin</strong>: describe the workload in plain English, and TexBench translates it into a Tectonic specification and benchmarks it against every selected database in parallel — generating workloads up to <strong>16.7× faster</strong> than prompting an LLM directly. TexBench currently supports <strong>RocksDB</strong>, <strong>Cassandra</strong>, <strong>ScyllaDB</strong>, and <strong>Redis</strong>.</p>
 
-<hr />
-
-<h4 id="resources">Resources</h4>
-<ul>
-  <li>🐙 <a href="https://github.com/SSD-Brandeis/TexBench">GitHub Repository</a></li>
-</ul>
 
   </div>
   <section class="section" aria-labelledby="references-heading">
@@ -120,25 +90,19 @@
     </a>
   </div>
   <div class="pub-body">
-    <h3 class="pub-title">TexBench: A Unified Benchmarking Suite for Shifting Workloads</h3>
-    <p class="pub-authors">Abhishek Chanda<sup>*</sup>, <strong class="pub-me">Shubham Kaushik<sup>*</sup></strong>, Artem Lavrov, and Subhadeep Sarkar</p>
-    <p class="pub-meta"><em>52nd International Conference on Very Large Data Bases</em>, Sep 2026<span class="pub-note">* Joint first author</span></p>
+    <h3 class="pub-title"><a href="/assets/pdf/TexBench.pdf" class="no-underline">TexBench: A Unified Benchmarking Suite for Shifting Workloads</a></h3>
+    <p class="pub-authors">Abhishek Chanda<sup>*</sup>, <strong class="pub-me">Shubham Kaushik<sup>*</sup></strong>, Artem Lavrov, and Subhadeep Sarkar<span class="pub-note-inline">(* Joint first author)</span></p>
+    <p class="pub-meta"><em>52nd International Conference on Very Large Data Bases</em>, Sep 2026
+    </p>
     <div class="pub-links">
-      <button class="chip" type="button" aria-expanded="false" aria-controls="chanda2026texbench-abstract" data-toggle><svg class="icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17 6H3m18 6H3m12 6H3"/></svg>
- Abstract</button>
       <button class="chip" type="button" aria-expanded="false" aria-controls="chanda2026texbench-cite" data-toggle><svg class="icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M16 3a2 2 0 0 0-2 2v6a2 2 0 0 0 2 2 1 1 0 0 1 1 1v1a2 2 0 0 1-2 2 1 1 0 0 0-1 1v2a1 1 0 0 0 1 1 6 6 0 0 0 6-6V5a2 2 0 0 0-2-2zM5 3a2 2 0 0 0-2 2v6a2 2 0 0 0 2 2 1 1 0 0 1 1 1v1a2 2 0 0 1-2 2 1 1 0 0 0-1 1v2a1 1 0 0 0 1 1 6 6 0 0 0 6-6V5a2 2 0 0 0-2-2z"/></svg>
  Cite</button>
-      <a class="chip" href="/assets/pdf/TexBench.pdf"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7Z"/><path d="M14 2v4a2 2 0 0 0 2 2h4M16 13H8m8 4H8m2-8H8"/></svg>
- PDF</a>
       <a class="chip" href="https://github.com/SSD-Brandeis/TexBench"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m16 18 6-6-6-6M8 6l-6 6 6 6"/></svg>
  Code</a>
       <a class="chip" href="/assets/slides/TexBench.pdf"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 3h20m-1 0v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V3m4 18 5-5 5 5"/></svg>
  Slides</a>
       <a class="chip" href="/assets/pdf/TexBenchPoster.pdf"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect width="18" height="18" x="3" y="3" rx="2"/><circle cx="9" cy="9" r="2"/><path d="m21 15-3.086-3.086a2 2 0 0 0-2.828 0L6 21"/></svg>
  Poster</a>
-    </div>
-    <div class="pub-abstract" id="chanda2026texbench-abstract" hidden>
-      <p>Key-value stores are widely adopted as the storage engine for modern applications as they offer high throughput for writes, support for heterogeneous workloads, and easy tunability. Given the large number of key-value stores available and how widely their performance varies with workload characteristics, finding the suitable data store and tuning for a specific workload and performance target often entails extensive benchmarking and analysis. State-of-the-art key-value benchmarks, such as YCSB, db_bench, and KVBench, however, are unable to capture several key characteristics of modern application workloads, such as dynamically shifting workload characteristics, data with varied degrees of sortedness, or application-specific data formats. Further, existing benchmarking tools do not provide a unified interface to benchmark and compare multiple databases against the same workload. We present TexBench, a unified key-value benchmarking suite that enables benchmarking key-value stores against dynamically shifting and production-like workloads and comparing their performance side by side. TexBench is built on top of Tectonic, a highly configurable, Rust-based key-value workload generator that can generate multi-phased shifting workloads, supports a rich set of operations and operation-specific distributions, variable data sortedness, and custom data formats. TexBench’s unified framework also enables its users to perform an apples-to-apples comparison of multiple databases against the same workload, and compare the benchmarking results readily within a single interface. Lastly, we augment TexBench with an LLM core that allows users to describe a workload in natural language, have that translated into a custom key-value workload, and benchmark and compare multiple databases against it in parallel.</p>
     </div>
     <div class="pub-cite" id="chanda2026texbench-cite" hidden>
       <button class="chip pub-copy" type="button" data-copy="chanda2026texbench-bibtex"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect width="14" height="14" x="8" y="8" rx="2"/><path d="M4 16a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2"/></svg>
@@ -161,16 +125,13 @@
     </a>
   </div>
   <div class="pub-body">
-    <h3 class="pub-title">TexBench: Harnessing LLMs for Efficient Key-Value Benchmarking</h3>
-    <p class="pub-authors"><strong class="pub-me">Shubham Kaushik<sup>*</sup></strong>, Abhishek Chanda<sup>*</sup>, and Subhadeep Sarkar</p>
-    <p class="pub-meta"><em>18th TPC Technology Conference on Performance Evaluation &amp; Benchmarking</em>, Sep 2026<span class="pub-note">* Joint first author</span></p>
+    <h3 class="pub-title"><a href="/assets/pdf/TexBenchTPCTC.pdf" class="no-underline">TexBench: Harnessing LLMs for Efficient Key-Value Benchmarking</a></h3>
+    <p class="pub-authors"><strong class="pub-me">Shubham Kaushik<sup>*</sup></strong>, Abhishek Chanda<sup>*</sup>, and Subhadeep Sarkar<span class="pub-note-inline">(* Joint first author)</span></p>
+    <p class="pub-meta"><em>18th TPC Technology Conference on Performance Evaluation &amp; Benchmarking</em>, Sep 2026
+    </p>
     <div class="pub-links">
-      <button class="chip" type="button" aria-expanded="false" aria-controls="kaushik2026texbenchllm-abstract" data-toggle><svg class="icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17 6H3m18 6H3m12 6H3"/></svg>
- Abstract</button>
       <button class="chip" type="button" aria-expanded="false" aria-controls="kaushik2026texbenchllm-cite" data-toggle><svg class="icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M16 3a2 2 0 0 0-2 2v6a2 2 0 0 0 2 2 1 1 0 0 1 1 1v1a2 2 0 0 1-2 2 1 1 0 0 0-1 1v2a1 1 0 0 0 1 1 6 6 0 0 0 6-6V5a2 2 0 0 0-2-2zM5 3a2 2 0 0 0-2 2v6a2 2 0 0 0 2 2 1 1 0 0 1 1 1v1a2 2 0 0 1-2 2 1 1 0 0 0-1 1v2a1 1 0 0 0 1 1 6 6 0 0 0 6-6V5a2 2 0 0 0-2-2z"/></svg>
  Cite</button>
-      <a class="chip" href="/assets/pdf/TexBenchTPCTC.pdf"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7Z"/><path d="M14 2v4a2 2 0 0 0 2 2h4M16 13H8m8 4H8m2-8H8"/></svg>
- PDF</a>
       <a class="chip" href="https://github.com/SSD-Brandeis/TexBench"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m16 18 6-6-6-6M8 6l-6 6 6 6"/></svg>
  Code</a>
       <a class="chip" href="/assets/slides/TexBench.pdf"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 3h20m-1 0v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V3m4 18 5-5 5 5"/></svg>
@@ -179,9 +140,6 @@
  Poster</a>
       <a class="chip" href="https://scholar.google.com/scholar?oi=bibs&hl=en&cites=4579985784733924539"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m22 7-8.5 8.5-5-5L2 17"/><path d="M16 7h6v6"/></svg>
  Cited by 1</a>
-    </div>
-    <div class="pub-abstract" id="kaushik2026texbenchllm-abstract" hidden>
-      <p>Key-value stores are widely adopted to serve modern heterogeneous workloads, yet selecting the best key-value store for a given workload and target performance remains an incredibly complex and time-consuming task, even for expert DBAs. In practice, this entails extensive, large-scale benchmarking and analysis involving dozens of candidate key-value stores. Comparing databases using existing key-value benchmarks, such as YCSB, KVBench, db_bench, and Tectonic, has several challenges: they require substantial effort to set up the benchmarking environment and connect the databases, are unable to capture the dynamic and complex nature of real-world workloads, or rely on fixed, templated benchmark workloads with limited customization options. We introduce TexBench, a unified key-value benchmarking suite that abstracts the complexities of workload configuration, benchmark setup, and database connections behind a unified interface, enabling users to evaluate multiple key-value stores against production-like workloads and visually compare their performance side by side. TexBench uses Tectonic under the hood to emulate the dynamic and complex properties of real-world workloads, and integrates a large language model (LLM) plugin that captures benchmarking specifications expressed in natural language and translates them into a JSON format interpretable by Tectonic. TexBench currently supports four key-value stores – ScyllaDB, RocksDB, Cassandra, and Redis – and performs up to 16.7x faster in terms of workload generation compared to raw LLM prompting.</p>
     </div>
     <div class="pub-cite" id="kaushik2026texbenchllm-cite" hidden>
       <button class="chip pub-copy" type="button" data-copy="kaushik2026texbenchllm-bibtex"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect width="14" height="14" x="8" y="8" rx="2"/><path d="M4 16a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2"/></svg>
@@ -205,25 +163,19 @@
     </a>
   </div>
   <div class="pub-body">
-    <h3 class="pub-title">Tectonic: Bridging Synthetic and Real-World Workloads for Key-Value Benchmarking</h3>
-    <p class="pub-authors">Alexander H. Ott<sup>*</sup>, <strong class="pub-me">Shubham Kaushik<sup>*</sup></strong>, Boao Chen, and Subhadeep Sarkar</p>
-    <p class="pub-meta"><em>17th TPC Technology Conference on Performance Evaluation &amp; Benchmarking</em>, Sep 2025<span class="pub-note">* Joint first author</span></p>
+    <h3 class="pub-title"><a href="/assets/pdf/Tectonic.pdf" class="no-underline">Tectonic: Bridging Synthetic and Real-World Workloads for Key-Value Benchmarking</a></h3>
+    <p class="pub-authors">Alexander H. Ott<sup>*</sup>, <strong class="pub-me">Shubham Kaushik<sup>*</sup></strong>, Boao Chen, and Subhadeep Sarkar<span class="pub-note-inline">(* Joint first author)</span></p>
+    <p class="pub-meta"><em>17th TPC Technology Conference on Performance Evaluation &amp; Benchmarking</em>, Sep 2025
+    </p>
     <div class="pub-links">
-      <button class="chip" type="button" aria-expanded="false" aria-controls="ott2025tectonic-abstract" data-toggle><svg class="icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17 6H3m18 6H3m12 6H3"/></svg>
- Abstract</button>
       <button class="chip" type="button" aria-expanded="false" aria-controls="ott2025tectonic-cite" data-toggle><svg class="icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M16 3a2 2 0 0 0-2 2v6a2 2 0 0 0 2 2 1 1 0 0 1 1 1v1a2 2 0 0 1-2 2 1 1 0 0 0-1 1v2a1 1 0 0 0 1 1 6 6 0 0 0 6-6V5a2 2 0 0 0-2-2zM5 3a2 2 0 0 0-2 2v6a2 2 0 0 0 2 2 1 1 0 0 1 1 1v1a2 2 0 0 1-2 2 1 1 0 0 0-1 1v2a1 1 0 0 0 1 1 6 6 0 0 0 6-6V5a2 2 0 0 0-2-2z"/></svg>
  Cite</button>
-      <a class="chip" href="/assets/pdf/Tectonic.pdf"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7Z"/><path d="M14 2v4a2 2 0 0 0 2 2h4M16 13H8m8 4H8m2-8H8"/></svg>
- PDF</a>
       <a class="chip" href="https://github.com/SSD-Brandeis/tectonic"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m16 18 6-6-6-6M8 6l-6 6 6 6"/></svg>
  Code</a>
       <a class="chip" href="/assets/slides/TectonicTPCTC2025.pdf"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 3h20m-1 0v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V3m4 18 5-5 5 5"/></svg>
  Slides</a>
       <a class="chip" href="https://scholar.google.com/scholar?oi=bibs&hl=en&cites=13901602514621419246"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m22 7-8.5 8.5-5-5L2 17"/><path d="M16 7h6v6"/></svg>
  Cited by 5</a>
-    </div>
-    <div class="pub-abstract" id="ott2025tectonic-abstract" hidden>
-      <p>Key-value stores are the backbone of many modern SQL- and NoSQL-based data systems, serving a variety of real-world applications. Despite their widespread adoption, existing key-value benchmarks fall short across multiple dimensions when accurately replicating complex and dynamic real-world workloads. In this paper, we introduce Tectonic, a Rust-based, highly configurable, and resource-efficient key-value workload generator designed to model the temporal, structural, and dynamic properties of real-world workloads. Tectonic offers fine-grained control over data access patterns, configurable composite key generation, dynamic workload generation, and generation of workloads with user-specified data sortedness — at 2x higher throughput and up to 84% lower memory footprint than the state-of-the-art.</p>
     </div>
     <div class="pub-cite" id="ott2025tectonic-cite" hidden>
       <button class="chip pub-copy" type="button" data-copy="ott2025tectonic-bibtex"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect width="14" height="14" x="8" y="8" rx="2"/><path d="M4 16a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2"/></svg>
@@ -249,8 +201,9 @@
   <footer class="site-footer">
   <div class="container site-footer-inner">
     <p>&copy; 2026 Shubham Kaushik</p>
-    <ul class="social social-small">
-  <li><a class="icon-button" href="mailto:shubhamk00020@gmail.com" aria-label="Email" title="Email"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect width="20" height="16" x="2" y="4" rx="2"/><path d="m22 7-8.97 5.7a1.94 1.94 0 0 1-2.06 0L2 7"/></svg>
+    <div>
+      <ul class="social social-small">
+  <li><a class="icon-button" href="mailto:kaushiks@brandeis.edu" aria-label="Email" title="Email"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect width="20" height="16" x="2" y="4" rx="2"/><path d="m22 7-8.97 5.7a1.94 1.94 0 0 1-2.06 0L2 7"/></svg>
 </a></li>
   <li><a class="icon-button" href="https://orcid.org/0009-0002-7336-2312" aria-label="ORCID" title="ORCID"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false" fill="currentColor"><path d="M12 0C5.372 0 0 5.372 0 12s5.372 12 12 12 12-5.372 12-12S18.628 0 12 0zM7.369 4.378c.525 0 .947.431.947.947s-.422.947-.947.947a.95.95 0 0 1-.947-.947c0-.525.422-.947.947-.947zm-.722 3.038h1.444v10.041H6.647V7.416zm3.562 0h3.9c3.712 0 5.344 2.653 5.344 5.025 0 2.578-2.016 5.025-5.325 5.025h-3.919V7.416zm1.444 1.303v7.444h2.297c3.272 0 4.022-2.484 4.022-3.722 0-2.016-1.284-3.722-4.097-3.722h-2.222z"/></svg>
 </a></li>
@@ -260,10 +213,9 @@
 </a></li>
   <li><a class="icon-button" href="https://www.linkedin.com/in/shukham" aria-label="LinkedIn" title="LinkedIn"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false" fill="currentColor"><path d="M20.447 20.452h-3.554v-5.569c0-1.328-.027-3.037-1.852-3.037-1.853 0-2.136 1.445-2.136 2.939v5.667H9.351V9h3.414v1.561h.046c.477-.9 1.637-1.85 3.37-1.85 3.601 0 4.267 2.37 4.267 5.455v6.286zM5.337 7.433a2.062 2.062 0 1 1 0-4.125 2.062 2.062 0 0 1 0 4.125zM7.119 20.452H3.555V9h3.564v11.452zM22.225 0H1.771C.792 0 0 .774 0 1.729v20.542C0 23.227.792 24 1.771 24h20.451C23.2 24 24 23.227 24 22.271V1.729C24 .774 23.2 0 22.222 0h.003z"/></svg>
 </a></li>
-  <li><a class="icon-button" href="https://x.com/shubhamsudo" aria-label="X" title="X"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false" fill="currentColor"><path d="M18.901 1.153h3.68l-8.04 9.19L24 22.846h-7.406l-5.8-7.584-6.638 7.584H.474l8.6-9.83L0 1.154h7.594l5.243 6.932ZM17.61 20.644h2.039L6.486 3.24H4.298Z"/></svg>
-</a></li>
 </ul>
 
+    </div>
   </div>
 </footer>
 

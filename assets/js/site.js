@@ -1,23 +1,6 @@
 (() => {
   "use strict";
 
-  const root = document.documentElement;
-
-  // Theme: an explicit choice is remembered; otherwise the OS setting applies.
-  const themeToggle = document.querySelector("[data-theme-toggle]");
-  const prefersDark = window.matchMedia("(prefers-color-scheme: dark)");
-
-  themeToggle?.addEventListener("click", () => {
-    const current = root.dataset.theme || (prefersDark.matches ? "dark" : "light");
-    const next = current === "dark" ? "light" : "dark";
-    root.dataset.theme = next;
-    try {
-      localStorage.setItem("theme", next);
-    } catch (error) {
-      // Storage can be unavailable (private mode); the choice lasts for this page only.
-    }
-  });
-
   // Mobile navigation menu.
   const navToggle = document.querySelector("[data-nav-toggle]");
   const nav = navToggle && document.getElementById(navToggle.getAttribute("aria-controls"));
@@ -40,7 +23,7 @@
     });
   }
 
-  // Expandable publication panels (abstract, citation).
+  // Expandable publication panels (citation).
   document.querySelectorAll("[data-toggle]").forEach((button) => {
     const panel = document.getElementById(button.getAttribute("aria-controls"));
     button.addEventListener("click", () => {
@@ -50,8 +33,7 @@
     });
   });
 
-  // Copy a citation to the clipboard; where the clipboard API is unavailable,
-  // select the text so it can be copied manually.
+  // Copy a citation to the clipboard.
   document.querySelectorAll("[data-copy]").forEach((button) => {
     const label = button.querySelector("span");
     const source = document.getElementById(button.dataset.copy);
