@@ -4,7 +4,7 @@
 
 title: Shubham Kaushik
 author: Shubham Kaushik
-email: shubhamk00020@gmail.com
+email: kaushiks@brandeis.edu
 description: >-
   PhD researcher at Brandeis University exploring LSM-tree optimizations and data systems.
 keywords: LSM trees, data systems, distributed systems, PhD, Brandeis University
@@ -17,7 +17,7 @@ orcid_id: 0009-0002-7336-2312
 scholar_userid: TLBud9MAAAAJ
 github_username: shukham
 linkedin_username: shukham
-x_username: shubhamsudo
+
 
 # Shown in the navigation once at least one post exists
 blog_nav_title: Blog
@@ -29,13 +29,10 @@ permalink: /blog/:year/:title/
 
 collections:
   news:
-    output: true
-    permalink: /news/:path/
+    output: false
   projects:
     output: true
     permalink: /projects/:path/
-  talks:
-    output: false
 
 defaults:
   - scope:

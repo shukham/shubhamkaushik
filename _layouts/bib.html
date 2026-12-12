@@ -42,21 +42,14 @@
     {%- endif %}
   </div>
   <div class="pub-body">
-    <h3 class="pub-title">{{ entry.title | escape_once }}</h3>
-    <p class="pub-authors">{{ authors }}</p>
+    <h3 class="pub-title">{%- if entry.pdf %}<a href="{{ pdf_url }}" class="no-underline">{{ entry.title | escape_once }}</a>{%- else %}{{ entry.title | escape_once }}{%- endif %}</h3>
+    <p class="pub-authors">{{ authors }}{%- if entry.note %}<span class="pub-note-inline">({{ entry.note | escape_once }})</span>{%- endif %}</p>
     <p class="pub-meta">
-      {%- if entry.status %}<span class="badge pub-status">{{ entry.status | escape_once }}</span>{% endif -%}
-      {%- if venue != "" %}<em>{{ venue | strip | escape_once }}</em>, {% endif %}{{ date | strip }}
-      {%- if entry.note %}<span class="pub-note">{{ entry.note | escape_once }}</span>{% endif -%}
+      {%- if venue != "" %}<em>{{ venue | strip | escape_once }}</em>, {% endif %}{{ date | strip -}}
+      {%- if entry.status %} · <span class="badge pub-status">{{ entry.status | escape_once }}</span>{% endif %}
     </p>
     <div class="pub-links">
-      {%- if entry.abstract %}
-      <button class="chip" type="button" aria-expanded="false" aria-controls="{{ entry.key }}-abstract" data-toggle>{% include icon.html name="text" %} Abstract</button>
-      {%- endif %}
       <button class="chip" type="button" aria-expanded="false" aria-controls="{{ entry.key }}-cite" data-toggle>{% include icon.html name="quote" %} Cite</button>
-      {%- if entry.pdf %}
-      <a class="chip" href="{{ pdf_url }}">{% include icon.html name="file" %} PDF</a>
-      {%- endif %}
       {%- if entry.arxiv %}
       <a class="chip" href="https://arxiv.org/abs/{{ entry.arxiv }}">{% include icon.html name="file" %} arXiv</a>
       {%- endif %}
@@ -87,11 +80,6 @@
       <a class="chip" href="{{ cited.url }}">{% include icon.html name="trending" %} Cited by {{ cited.count }}</a>
       {%- endif %}
     </div>
-    {%- if entry.abstract %}
-    <div class="pub-abstract" id="{{ entry.key }}-abstract" hidden>
-      <p>{{ entry.abstract | escape_once }}</p>
-    </div>
-    {%- endif %}
     <div class="pub-cite" id="{{ entry.key }}-cite" hidden>
       <button class="chip pub-copy" type="button" data-copy="{{ entry.key }}-bibtex">{% include icon.html name="copy" %} <span>Copy</span></button>
       <pre><code id="{{ entry.key }}-bibtex">{{ entry.bibtex | citation_bibtex | escape }}</code></pre>

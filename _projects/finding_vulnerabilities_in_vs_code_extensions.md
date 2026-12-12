@@ -46,9 +46,3 @@ For comparison, we also scanned the same extensions with the static-analysis too
 
 ## **Conclusion**  
 Our tool found real vulnerabilities in popular VS Code extensions, which highlights the **need for better security vetting in the VS Code ecosystem**. The report also covers how extension developers can mitigate both vulnerability classes.  
-
----
-
-#### For more details, check out:
-- 📄 [Read Report](https://shubhamkaushik.com/assets/pdf/vulnerabilities_in_vs_code.pdf)
-- 🐙 [GitHub Repository](https://github.com/prateekdceit06/VSCode-Extensions-Simulator)

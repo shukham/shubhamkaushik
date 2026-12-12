@@ -1,6 +1,8 @@
 <footer class="site-footer">
   <div class="container site-footer-inner">
     <p>&copy; {{ site.time | date: "%Y" }} {{ site.author }}</p>
-    {% include social.html class="social-small" %}
+    <div{% if page.url == "/" %} style="visibility:hidden"{% endif %}>
+      {% include social.html class="social-small" %}
+    </div>
   </div>
 </footer>

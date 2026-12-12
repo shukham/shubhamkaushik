@@ -24,7 +24,3 @@ Under the hood, TexBench builds on [**Tectonic**](/projects/tectonic/), a Rust-b
 
 Writing a workload specification by hand still takes expertise, so TexBench integrates an **LLM plugin**: describe the workload in plain English, and TexBench translates it into a Tectonic specification and benchmarks it against every selected database in parallel &mdash; generating workloads up to **16.7× faster** than prompting an LLM directly. TexBench currently supports **RocksDB**, **Cassandra**, **ScyllaDB**, and **Redis**.
 
----
-
-#### Resources
-- 🐙 [GitHub Repository](https://github.com/SSD-Brandeis/TexBench)

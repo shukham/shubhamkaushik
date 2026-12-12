@@ -44,8 +44,3 @@ This efficiency makes it viable for long-running benchmark suites without the ge
 
 Tectonic enables researchers and engineers to evaluate key-value stores under conditions that genuinely reflect production demands — exposing performance characteristics that synthetic benchmarks miss entirely.
 
----
-
-#### Resources
-- 📄 [View the Paper](/assets/pdf/Tectonic.pdf)
-- 🐙 [GitHub Repository](https://github.com/SSD-Brandeis/tectonic)

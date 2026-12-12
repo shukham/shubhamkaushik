@@ -44,8 +44,3 @@ The prototype will be built using **Apache Flink, Raspberry Pi 4B, Python, and J
 
 ## **Conclusion**  
 By integrating **edge-aware task offloading** into Apache Flink, this project aims to **improve stream processing performance**, reduce latency, and enhance resource utilization, making real-time data processing more efficient over WANs.  
-
----
-
-#### For more details, check out:
-- 🐙 [GitHub Repository](https://github.com/shukham/MorphStream)

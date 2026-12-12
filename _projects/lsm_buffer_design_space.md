@@ -71,8 +71,3 @@ From 1,200+ experiments, we distill 10 concrete guidelines:
 9. **Larger buffer sizes** → reduce stalls for node-based and hash-hybrid structures
 10. **Shifting workloads** → use the Adaptive buffer
 
----
-
-#### Resources
-- 📄 [View the Paper](/assets/pdf/MindTheBuffer.pdf)
-- 🐙 [GitHub Repository](https://github.com/SSD-Brandeis/LSMMemoryProfiling)

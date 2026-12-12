@@ -6,12 +6,6 @@ layout: default
 
 <article class="page">
   <header class="page-header">
-    {%- if is_project %}
-    <a class="back-link" href="{{ '/projects/' | relative_url }}">{% include icon.html name="arrow-left" %} All projects</a>
-    {%- if page.category %}
-    <span class="eyebrow">{{ page.category }}</span>
-    {%- endif %}
-    {%- endif %}
     <h1 class="page-title">{{ page.title | escape_once }}</h1>
     {%- if page.description %}
     <p class="page-lead">{{ page.description | escape_once }}</p>

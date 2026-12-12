@@ -1,7 +1,7 @@
 // Long-form content: project pages, posts and the home page bio.
 
 .prose {
-  font-size: 0.9375rem;
+  font-size: 1rem;
   line-height: 1.7;
 
   > * + * {
@@ -77,6 +77,9 @@
     padding-left: 1rem;
     border-left: 2px solid var(--color-border-strong);
     color: var(--color-text-muted);
+    font-family: var(--font-serif);
+    font-style: italic;
+    font-size: 1.05rem;
   }
 
   hr {

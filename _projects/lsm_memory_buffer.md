@@ -90,9 +90,3 @@ LSM-based storage engines are highly optimized for write-intensive workloads, bu
    - Minimizing unnecessary flushes and balancing memory allocation prevents excessive disk write amplification.
 
 By selecting the appropriate buffer implementation and tuning its parameters based on workload characteristics, the performance of LSM-based storage engines can be improved by several orders of magnitude.
-
----
-
-#### For more details, check out:
-- 📄 [View the Paper](/assets/pdf/LSMMemory.pdf)  
-- 🐙 [GitHub Repository](https://github.com/SSD-Brandeis/LSMMemoryProfiling)

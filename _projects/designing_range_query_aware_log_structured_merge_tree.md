@@ -1,6 +1,6 @@
 ---
 layout: page
-title: Range Reduce
+title: RangeReduce
 description: Query-driven compaction for LSM-trees, with up to 18% faster range queries and 90% less compaction debt. Published at ICDE 2026.
 img: assets/img/range_reduce_3.png
 importance: 1
@@ -63,10 +63,3 @@ For workloads with frequent updates and deletes, it keeps the storage engine fas
 
 ## **Conclusion**  
 RangeReduce represents a **new approach to LSM-tree optimization**, tackling one of its biggest challenges—slow range queries. By leveraging existing reads to optimize future queries, it brings **better space utilization, lower read amplification, and fewer compactions** to modern storage engines.
-
----
-
-#### For more details, check out:
-- 📄 [View the Poster](https://nedbday.github.io/2025/download/posters/RangeReduce_Range_Query_Driven_Compactions_in_LSM-Engine.pdf)  
-- 🎥 [Watch the Talk](https://www.youtube.com/watch?v=xgJ2g_CLjSQ)  
-- 🐙 [GitHub Repository](https://github.com/SSD-Brandeis/RangeReduce)

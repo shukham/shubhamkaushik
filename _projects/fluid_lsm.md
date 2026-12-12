@@ -49,4 +49,3 @@ By fluidly adapting to changing workload conditions, FluiDB aims to:
 - Improve **read efficiency** during query-intensive periods
 - Eliminate **operational downtime** caused by reconfiguration
 
----
