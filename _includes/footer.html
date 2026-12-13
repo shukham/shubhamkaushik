@@ -1,8 +1,10 @@
 <footer class="site-footer">
   <div class="container site-footer-inner">
     <p>&copy; {{ site.time | date: "%Y" }} {{ site.author }}</p>
-    <div{% if page.url == "/" %} style="visibility:hidden"{% endif %}>
-      {% include social.html class="social-small" %}
-    </div>
+    {% if page.url == "/" %}
+    <p style="font-size:0.8rem; color:var(--color-text-faint);"><em><span class="music-note">♪</span> when I'm not at a keyboard, I'm strumming the guitar</em></p>
+    {% else %}
+    {% include social.html class="social-small" %}
+    {% endif %}
   </div>
 </footer>

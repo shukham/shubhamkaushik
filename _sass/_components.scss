@@ -410,7 +410,7 @@
 .home-columns {
   display: grid;
   gap: 2.5rem;
-  padding-top: 2rem;
+  padding-top: clamp(2rem, 5vw, 3rem);
 
   @media (min-width: $bp-sm) {
     grid-template-columns: 1fr 1.15fr;
