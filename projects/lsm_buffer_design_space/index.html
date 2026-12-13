@@ -3,16 +3,16 @@
 <head>
   <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Mind the Buffer | Shubham Kaushik</title>
-<meta name="description" content="Mind the Buffer: Dissecting the LSM-buffer design space: nine buffer implementations, 1,200+ experiments, and 10 tuning guidelines. Accepted at VLDB 2027.">
+<title>LearnedBuffer | Shubham Kaushik</title>
+<meta name="description" content="LearnedBuffer: A systematic study of the LSM-tree in-memory buffer design space — nine implementations, 1,200+ experiments, and an adaptive buffer that switches implementations as the workload shifts.">
 <meta name="author" content="Shubham Kaushik">
 <meta name="keywords" content="LSM trees, data systems, distributed systems, PhD, Brandeis University">
 <link rel="canonical" href="https://shubhamkaushik.com/projects/lsm_buffer_design_space/">
 
 <meta property="og:site_name" content="Shubham Kaushik">
 <meta property="og:type" content="website">
-<meta property="og:title" content="Mind the Buffer | Shubham Kaushik">
-<meta property="og:description" content="Mind the Buffer: Dissecting the LSM-buffer design space: nine buffer implementations, 1,200+ experiments, and 10 tuning guidelines. Accepted at VLDB 2027.">
+<meta property="og:title" content="LearnedBuffer | Shubham Kaushik">
+<meta property="og:description" content="LearnedBuffer: A systematic study of the LSM-tree in-memory buffer design space — nine implementations, 1,200+ experiments, and an adaptive buffer that switches implementations as the workload shifts.">
 <meta property="og:url" content="https://shubhamkaushik.com/projects/lsm_buffer_design_space/">
 <meta property="og:image" content="https://shubhamkaushik.com/assets/img/switching_buffer_card.png">
 <meta property="og:locale" content="en">
@@ -27,7 +27,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital@0;1&display=swap">
-<link rel="stylesheet" href="/assets/css/main.css?366a253498305bb213dba4c1a8ab6b50">
+<link rel="stylesheet" href="/assets/css/main.css?3824a591bc944a2e1fc872e123994f92">
 <script src="/assets/js/site.js?a38a532e61a0b8a44018b66886d48246" defer></script>
 
 </head>
@@ -54,55 +54,48 @@
   <main id="main" class="container site-main">
     <article class="page">
   <header class="page-header">
-    <h1 class="page-title">Mind the Buffer</h1>
+    <h1 class="page-title">LearnedBuffer</h1>
   </header>
 
   <div class="prose">
-    <p>LSM-trees power the storage layer of virtually every major NoSQL key-value store — RocksDB at Meta, LevelDB at Google, WiredTiger at MongoDB, Cassandra and HBase at Apache. Every single operation — read or write — passes through the in-memory buffer before touching disk. Despite being this critical, the LSM-buffer design space is vast and largely unexplored. Production systems offer users a handful of buffer choices with no systematic guidance on when each one is appropriate.</p>
+    <p>Every read and write in an LSM-tree passes through the in-memory buffer before anything touches disk. It is the first stop for inserts, the first place checked on a point query, the structure that must be traversed on a range scan. When the buffer fills, it is sorted and flushed to storage, triggering a chain of compaction events that determines the long-term health of the tree. The buffer is not a peripheral component — it is the chokepoint.</p>
 
-<p>This work is an extension of our earlier <a href="../lsm_memory_buffer/">DBTest 2024 workshop paper</a> that first benchmarked four buffer implementations across three operation types. The extended study dissects the entire design space — nine buffer implementations, 1,200+ experiments, and a practitioner handbook.</p>
+<p>Despite this centrality, the buffer is treated as an afterthought in most storage engine deployments. RocksDB ships with a skip-list as its default and offers a few alternatives, but the documentation offers no principled guidance on when to switch. The conventional wisdom — “skip-lists are good enough” — is not wrong, but it is incomplete. It does not explain what you give up, when you should care, or what happens when the workload changes.</p>
 
-<h2 id="the-hidden-bottleneck">The Hidden Bottleneck</h2>
+<p>We set out to build a systematic understanding of the buffer design space.</p>
 
-<p>The in-memory buffer is the entry point for every operation in an LSM-engine. Its choice of data structure, access method, and tuning directly determines:</p>
+<h2 id="the-design-space">The Design Space</h2>
+
+<p>The buffer’s job sounds simple: accumulate key-value pairs and answer point and range queries against buffered data until the buffer is large enough to flush. But the underlying data structure controls insert cost, query cost, memory overhead, flush frequency, and tail latency — and these dimensions trade off against each other in ways that are not obvious from first principles.</p>
+
+<p>We identified three structural families and characterized nine concrete implementations:</p>
+
+<p><strong>Vector variants</strong> store entries in a flat array and pay the cost of ordering at query time. They have the lowest memory overhead (no pointer indirection, contiguous storage) and the best raw ingestion throughput. The standard approach — <code class="language-plaintext highlighter-rouge">V-Qsort</code> — sorts the entire buffer on every point query, which becomes catastrophically expensive even at low query rates. We introduced <code class="language-plaintext highlighter-rouge">V-Qscan</code>, which does a backward linear scan instead, exploiting the fact that recent entries are more likely to match; and <code class="language-plaintext highlighter-rouge">V-Sorted</code>, which maintains sorted order on insert and skips the sort step at query time entirely.</p>
+
+<p><strong>Node-based structures</strong> (linked lists, skip-lists) maintain sorted order throughout the buffer’s lifetime. RocksDB’s production default, <code class="language-plaintext highlighter-rouge">InSkip-L</code>, is an inline skip-list with splice caching: it caches the insertion point from the previous write and reuses it when the next key is nearby, exploiting temporal locality in monotonic write streams. Node-based structures pay a higher per-entry memory cost but deliver predictable O(log n) point queries without any sorting step.</p>
+
+<p><strong>Prefix-hash hybrids</strong> partition the keyspace by hash prefix, then search only within the matching bucket. They are the fastest for point queries when memory is not constrained — but memory overhead scales with bucket count and can reach 50% or more of data size. We introduced <code class="language-plaintext highlighter-rouge">Hash-V</code>, which backs each bucket with a sorted vector rather than a skip-list or linked list, reducing per-bucket metadata overhead while keeping O(1) lookup.</p>
+
+<h2 id="what-we-found">What We Found</h2>
+
+<p>The headline result: <strong>switching buffer implementations under the same workload can change performance by several orders of magnitude</strong>. The best buffer for inserts is often the worst buffer for reads. No single implementation dominates across all conditions.</p>
+
+<p>A few findings stood out as particularly actionable:</p>
 
 <ul>
-  <li><strong>Ingestion throughput</strong>: how fast data can be written before a flush to storage</li>
-  <li><strong>Query performance</strong>: the cost of point and range lookups against buffered, uncompacted data</li>
-  <li><strong>Flush frequency</strong>: how often data moves to storage, which drives compaction overhead</li>
-  <li><strong>Tail latency</strong>: write stalls caused by compaction debt and buffer resizing</li>
+  <li><code class="language-plaintext highlighter-rouge">V-Qsort</code> — still present in older RocksDB configurations — is catastrophic if any point queries touch the buffer before a flush. It sorts the entire buffer every time.</li>
+  <li><code class="language-plaintext highlighter-rouge">InSkip-L</code> is the safest all-around choice for mixed workloads, but it is never the best at any specific operation type.</li>
+  <li>Hash-hybrid structures shine on point-query-heavy workloads but carry a steep memory cost that is easy to underestimate.</li>
+  <li>Vector variants reduce flush and compaction overhead significantly — an effect that accumulates over long runs in ways that point benchmarks miss.</li>
 </ul>
 
-<p>Even with the same buffer <em>size</em>, switching from one implementation to another can change performance by <strong>several orders of magnitude</strong> under the same workload. No single buffer wins across all conditions.</p>
-
-<h2 id="nine-buffer-implementations">Nine Buffer Implementations</h2>
-
-<p>We evaluate four existing implementations from commercial LSM-engines and introduce five new ones:</p>
-
-<p><strong>Vector variants</strong> (lowest memory overhead, best for writes):</p>
-<ul>
-  <li><code class="language-plaintext highlighter-rouge">V-Qsort</code>: appends on insert, sorts snapshot on each query (RocksDB default)</li>
-  <li><code class="language-plaintext highlighter-rouge">V-Qscan</code> <em>(new)</em>: appends on insert, linear backward scan on point queries</li>
-  <li><code class="language-plaintext highlighter-rouge">V-Sorted</code> <em>(new)</em>: maintains sorted order on insert; binary search for queries; no sorting</li>
-</ul>
-
-<p><strong>Node-based</strong>:</p>
-<ul>
-  <li><code class="language-plaintext highlighter-rouge">Link-L</code>: doubly linked sorted list; high random access cost, rarely used standalone</li>
-  <li><code class="language-plaintext highlighter-rouge">Skip-L</code>: classical probabilistic skip-list; logarithmic reads and writes</li>
-  <li><code class="language-plaintext highlighter-rouge">InSkip-L</code>: RocksDB’s default; inline key storage with <em>splice</em> caching for temporal locality</li>
-</ul>
-
-<p><strong>Prefix-hash hybrids</strong> (fastest for point queries, high memory cost):</p>
-<ul>
-  <li><code class="language-plaintext highlighter-rouge">Hash-SL</code>: hash buckets backed by skip-lists</li>
-  <li><code class="language-plaintext highlighter-rouge">Hash-LL</code>: hash buckets backed by linked-lists (lower memory, linear search)</li>
-  <li><code class="language-plaintext highlighter-rouge">Hash-V</code> <em>(new)</em>: hash buckets backed by sorted vectors; lowest metadata overhead among hybrids</li>
-</ul>
+<p>We ran over 1,200 experiments across all nine implementations, varying workload composition, buffer size, and memory pressure to understand not just peak performance but the full operating envelope of each design.</p>
 
 <h2 id="the-adaptive-buffer">The Adaptive Buffer</h2>
 
-<p>No static buffer choice handles workload shifts well. We design an <strong>Adaptive buffer</strong> that monitors operation composition over a sliding window and switches to the best-fit implementation at each flush boundary. Across a seven-phase workload spanning insert-heavy, read-heavy, update-intensive, and scan-heavy phases, the Adaptive buffer matches the best specialist in each phase — delivering 1.14 MOpS in the write phase, switching to Hash-LL for read-heavy phases, and switching back to <code class="language-plaintext highlighter-rouge">V-Qscan</code> when ingestion resumes.</p>
+<p>The harder problem is what to do when the workload shifts. A database that handles morning writes, afternoon analytics, and mixed traffic in between cannot be statically tuned — the buffer configuration optimal for one phase degrades another. Restarting to reconfigure is not viable in production.</p>
+
+<p>We built an <strong>adaptive buffer</strong> that monitors the operation mix over a sliding window and switches to the best-fit implementation at each flush boundary. The switch happens at a natural quiescence point — the buffer is empty after a flush — so there is no need to migrate live data or stall the write path.</p>
 
 <div class="row justify-content-sm-center">
 <div class="col-sm-8 mt-3 mt-md-0">
@@ -119,23 +112,24 @@
 </div>
 </div>
 
-<h2 id="practitioner-handbook">Practitioner Handbook</h2>
+<p>Across a seven-phase workload spanning insert-heavy, read-heavy, update-intensive, and scan-heavy phases, the adaptive buffer tracks the best specialist in each phase without requiring any manual configuration change.</p>
 
-<p>From 1,200+ experiments, we distill 10 concrete guidelines:</p>
+<h2 id="what-to-use-when">What to Use When</h2>
+
+<p>From the experiments, we distill ten concrete guidelines:</p>
 
 <ol>
-  <li><strong>Write-heavy workloads</strong> → <code class="language-plaintext highlighter-rouge">V-Qscan</code> (constant insert, no sort on PQ)</li>
+  <li><strong>Write-heavy workloads</strong> → <code class="language-plaintext highlighter-rouge">V-Qscan</code> (constant insert, cheap backward scan for rare queries)</li>
   <li><strong>Memory-constrained</strong> → vector variants (15% overhead vs. 50%+ for hash-hybrids)</li>
-  <li><strong>Fewer flushes and compactions</strong> → vector variants</li>
-  <li><strong>Unpredictable workloads</strong> → <code class="language-plaintext highlighter-rouge">InSkip-L</code> (balanced across all types)</li>
-  <li><strong>PQ-heavy with sufficient memory</strong> → hash-hybrids, prefer <code class="language-plaintext highlighter-rouge">Hash-V</code></li>
-  <li><strong>Avoid <code class="language-plaintext highlighter-rouge">V-Qsort</code> if any point queries exist</strong> → sorting overhead is prohibitive</li>
-  <li><strong>Static allocation</strong> → prevents latency spikes from dynamic resizing</li>
-  <li><strong>Set <code class="language-plaintext highlighter-rouge">low_pri</code> to reduce compaction debt</strong> → unset accumulates shallower levels</li>
-  <li><strong>Larger buffer sizes</strong> → reduce stalls for node-based and hash-hybrid structures</li>
-  <li><strong>Shifting workloads</strong> → use the Adaptive buffer</li>
+  <li><strong>Minimizing compaction</strong> → vector variants flush less frequently due to lower metadata overhead</li>
+  <li><strong>Unpredictable or mixed workloads</strong> → <code class="language-plaintext highlighter-rouge">InSkip-L</code> (balanced across all operation types)</li>
+  <li><strong>Point-query-heavy with enough memory</strong> → hash-hybrids; prefer <code class="language-plaintext highlighter-rouge">Hash-V</code> for lower overhead</li>
+  <li><strong>Avoid <code class="language-plaintext highlighter-rouge">V-Qsort</code> if any point queries touch the buffer</strong> — the sort cost is prohibitive</li>
+  <li><strong>Static buffer allocation</strong> → prevents tail-latency spikes from dynamic memory resizing</li>
+  <li><strong>Set <code class="language-plaintext highlighter-rouge">low_pri</code> write rate</strong> → limits compaction debt accumulation in write-heavy phases</li>
+  <li><strong>Larger buffer sizes</strong> → particularly important for node-based and hash-hybrid structures to amortize per-entry overhead</li>
+  <li><strong>Shifting workloads</strong> → use the adaptive buffer</li>
 </ol>
-
 
   </div>
   <section class="section" aria-labelledby="references-heading">

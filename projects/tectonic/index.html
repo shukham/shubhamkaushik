@@ -4,7 +4,7 @@
   <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Tectonic | Shubham Kaushik</title>
-<meta name="description" content="Tectonic: A Rust workload generator for shifting, composite-key, and partially sorted workloads, with 2× the throughput of YCSB and up to 84% less memory. TPCTC 2025.">
+<meta name="description" content="Tectonic: A benchmarking system for key-value stores: a Rust workload generator, a unified multi-database execution layer, and an LLM-powered frontend that lets you describe a workload in plain English.">
 <meta name="author" content="Shubham Kaushik">
 <meta name="keywords" content="LSM trees, data systems, distributed systems, PhD, Brandeis University">
 <link rel="canonical" href="https://shubhamkaushik.com/projects/tectonic/">
@@ -12,7 +12,7 @@
 <meta property="og:site_name" content="Shubham Kaushik">
 <meta property="og:type" content="website">
 <meta property="og:title" content="Tectonic | Shubham Kaushik">
-<meta property="og:description" content="Tectonic: A Rust workload generator for shifting, composite-key, and partially sorted workloads, with 2× the throughput of YCSB and up to 84% less memory. TPCTC 2025.">
+<meta property="og:description" content="Tectonic: A benchmarking system for key-value stores: a Rust workload generator, a unified multi-database execution layer, and an LLM-powered frontend that lets you describe a workload in plain English.">
 <meta property="og:url" content="https://shubhamkaushik.com/projects/tectonic/">
 <meta property="og:image" content="https://shubhamkaushik.com/assets/img/tectonic.png">
 <meta property="og:locale" content="en">
@@ -27,7 +27,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital@0;1&display=swap">
-<link rel="stylesheet" href="/assets/css/main.css?366a253498305bb213dba4c1a8ab6b50">
+<link rel="stylesheet" href="/assets/css/main.css?3824a591bc944a2e1fc872e123994f92">
 <script src="/assets/js/site.js?a38a532e61a0b8a44018b66886d48246" defer></script>
 
 </head>
@@ -58,54 +58,134 @@
   </header>
 
   <div class="prose">
-    <p>Key-value stores power the backbone of modern data infrastructure — from user-facing applications to internal analytics pipelines. Yet evaluating their performance accurately remains a hard, largely unsolved problem. Existing benchmarks like <strong>YCSB</strong>, <strong>KVBench</strong>, and <strong>db_bench</strong> fall short in critical ways.</p>
+    <p>Benchmarking a key-value store should be straightforward — run a workload, measure throughput and latency, compare. In practice it is not, and the gap between benchmark results and production behavior is wide enough that it routinely leads engineers to the wrong configuration choices.</p>
 
-<h2 id="the-problem-with-existing-benchmarks">The Problem with Existing Benchmarks</h2>
+<p>The root problem is that existing benchmarks — YCSB, KVBench, db_bench — model a world that does not exist. They generate static workloads: a fixed mix of operations, randomly distributed keys, and one database at a time. Real production traffic shifts over time (write-heavy on ingest, read-heavy on serving), uses structured keys with skewed access patterns (tenant IDs, user prefixes, timestamps), and is never purely one operation type. Benchmarking against a static workload measures how a system handles a scenario that will never appear in production.</p>
 
-<p>State-of-the-art key-value benchmarks cannot:</p>
+<h2 id="building-a-workload-generator">Building a Workload Generator</h2>
 
-<ol>
-  <li><strong>Emulate dynamic workloads</strong> — real applications shift their access patterns over time (e.g., morning read-heavy, evening write-heavy). Static benchmarks miss this entirely.</li>
-  <li><strong>Generate composite keys</strong> — production keys often have structured prefixes (user IDs, tenant IDs, timestamps). Uniform random key generation fails to capture prefix distributions.</li>
-  <li><strong>Control data sortedness</strong> — ingested data in real systems often arrives partially sorted. Benchmarks that always generate random keys miss this dimension.</li>
-</ol>
+<p>The first step was to build a workload generator that could actually model these properties. We wrote <strong>Tectonic</strong> in Rust — a deliberate choice for throughput and memory efficiency, since the generator itself should never become the bottleneck in a benchmark.</p>
 
-<p>These gaps lead to <strong>inaccurate performance evaluations</strong> and mask how storage engines actually behave under production conditions.</p>
+<p>The core abstraction is a <em>workload specification</em>: a JSON file that describes the workload as a hierarchy of <em>sections</em> (isolated key spaces) and <em>groups</em> (interleaved operation sets). This gives precise control over when operations share keys and when they don’t, which matters enormously for modeling multi-tenant systems where different tenants have separate key ranges.</p>
 
-<h2 id="introducing-tectonic">Introducing Tectonic</h2>
+<p>A three-phase workload — write-heavy preload, read-heavy serving, mixed range-query and update phase — looks like this:</p>
 
-<p><strong>Tectonic</strong> is a Rust-based, highly configurable, and resource-efficient key-value workload generator designed to close this gap. It models the temporal, structural, and dynamic properties of real-world workloads.</p>
+<div class="language-json highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="nl">"sections"</span><span class="p">:</span><span class="w"> </span><span class="p">[</span><span class="w">
+  </span><span class="p">{</span><span class="w"> </span><span class="nl">"groups"</span><span class="p">:</span><span class="w"> </span><span class="p">[{</span><span class="w"> </span><span class="nl">"inserts"</span><span class="p">:</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="nl">"op_count"</span><span class="p">:</span><span class="w"> </span><span class="mi">900000</span><span class="w"> </span><span class="p">},</span><span class="w"> </span><span class="nl">"point_queries"</span><span class="p">:</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="nl">"op_count"</span><span class="p">:</span><span class="w"> </span><span class="mi">100000</span><span class="w"> </span><span class="p">}</span><span class="w"> </span><span class="p">}]</span><span class="w"> </span><span class="p">},</span><span class="w">
+  </span><span class="p">{</span><span class="w"> </span><span class="nl">"groups"</span><span class="p">:</span><span class="w"> </span><span class="p">[{</span><span class="w"> </span><span class="nl">"inserts"</span><span class="p">:</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="nl">"op_count"</span><span class="p">:</span><span class="w"> </span><span class="mi">100000</span><span class="w"> </span><span class="p">},</span><span class="w"> </span><span class="nl">"point_queries"</span><span class="p">:</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="nl">"op_count"</span><span class="p">:</span><span class="w"> </span><span class="mi">900000</span><span class="w"> </span><span class="p">}</span><span class="w"> </span><span class="p">}]</span><span class="w"> </span><span class="p">},</span><span class="w">
+  </span><span class="p">{</span><span class="w"> </span><span class="nl">"groups"</span><span class="p">:</span><span class="w"> </span><span class="p">[{</span><span class="w"> </span><span class="nl">"range_queries"</span><span class="p">:</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="nl">"op_count"</span><span class="p">:</span><span class="w"> </span><span class="mi">500000</span><span class="w"> </span><span class="p">},</span><span class="w"> </span><span class="nl">"updates"</span><span class="p">:</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="nl">"op_count"</span><span class="p">:</span><span class="w"> </span><span class="mi">100000</span><span class="w"> </span><span class="p">}</span><span class="w"> </span><span class="p">}]</span><span class="w"> </span><span class="p">}</span><span class="w">
+</span><span class="p">]</span><span class="w">
+</span></code></pre></div></div>
 
-<h3 id="key-features">Key Features</h3>
+<p>No code changes required to shift the workload composition. The key generator supports uniform random strings, fixed constants, structured composite keys (e.g., <code class="language-plaintext highlighter-rouge">usertable:user1234</code>), weighted mixes, and hot-range distributions that bias access toward specific prefixes — the kind of skew that shows up in production but never in YCSB.</p>
 
-<ul>
-  <li><strong>Fine-grained operation control:</strong> Configure insert rates, update patterns, merge semantics, point/range queries, and point/range deletes independently — and vary them over time.</li>
-  <li><strong>Composite key generation:</strong> Pluggable strategies for prefix distributions, enabling simulation of multi-tenant and structured-key workloads.</li>
-  <li><strong>Dynamic workload shifts:</strong> Define workload phases that change composition and distribution at arbitrary intervals, simulating realistic production traffic evolution.</li>
-  <li><strong>Sortedness control:</strong> Generate data with user-specified sortedness levels — from fully random to nearly sorted — to evaluate storage engine behavior across the ingestion spectrum.</li>
-</ul>
+<p>Tectonic achieves <strong>2× higher throughput</strong> than YCSB and KVBench and uses <strong>up to 84% less memory</strong> during generation, which matters when running long benchmark suites where the generator itself can become a confounding factor.</p>
 
-<h3 id="performance">Performance</h3>
+<h2 id="growing-into-a-framework">Growing into a Framework</h2>
 
-<p>Tectonic achieves:</p>
-<ul>
-  <li><strong>2× higher throughput</strong> than YCSB and KVBench</li>
-  <li><strong>Up to 84% lower memory footprint</strong> during workload generation</li>
-</ul>
+<p>A workload generator solves half the problem. The other half is execution: running the same workload against multiple storage engines and ensuring the results are actually comparable. This is where existing tools fall apart. Each database has its own driver, its own benchmark harness, and its own configuration surface. Comparing RocksDB and Cassandra against the “same” YCSB workload means running two different tools with two different client implementations — and hoping the differences don’t matter.</p>
 
-<p>This efficiency makes it viable for long-running benchmark suites without the generator itself becoming a bottleneck.</p>
+<p><strong>Tectonic+</strong> separates generation from execution at the protocol level. The <code class="language-plaintext highlighter-rouge">generate</code> command produces a reproducible workload file from a spec. The <code class="language-plaintext highlighter-rouge">execute</code> command replays that exact file against any supported backend. The same bytes, in the same order, against every engine. This is a property that YCSB cannot guarantee.</p>
 
-<h2 id="impact">Impact</h2>
+<p>The database layer is a unified abstraction that currently supports RocksDB, Apache Cassandra, Redis, and ScyllaDB, compiled in as optional features. Adding a new backend means implementing a small trait — the workload execution logic does not change.</p>
 
-<p>Tectonic enables researchers and engineers to evaluate key-value stores under conditions that genuinely reflect production demands — exposing performance characteristics that synthetic benchmarks miss entirely.</p>
+<h2 id="comparing-engines-in-plain-english">Comparing Engines in Plain English</h2>
 
+<p>The last friction point is configuration: writing a workload specification by hand requires understanding the JSON schema, the key generator options, and how sections and groups interact. For users who just want to know how their system handles a particular access pattern, this is too high a bar.</p>
+
+<p><strong>TexBench</strong> wraps the full Tectonic+ stack behind a natural language interface. Describe the workload in plain English — “a write-heavy preload followed by read-heavy serving with skewed key access” — and TexBench calls an LLM to translate it into a Tectonic spec, then benchmarks every selected database against that spec in parallel, side by side.</p>
+
+<div class="row justify-content-sm-center">
+    <div class="col-sm-8 mt-3 mt-md-0">
+        <figure>
+  <img src="/assets/img/texbench_architecture.png" alt="TexBench architecture" class="img-fluid rounded z-depth-1" title="TexBench architecture" width="1600" height="1096" loading="lazy" decoding="async" />
+</figure>
+
+    </div>
+</div>
+<div class="caption">TexBench compiles a natural-language workload description into a Tectonic specification and benchmarks it against multiple key-value stores side by side.</div>
+
+<p>The LLM-assisted spec generation is <strong>16.7× faster</strong> than prompting an LLM to write a spec directly, because TexBench uses structured prompting against the Tectonic schema rather than generating free-form JSON from scratch. The result is a spec that can be inspected, versioned, and replayed — not a black box.</p>
 
   </div>
   <section class="section" aria-labelledby="references-heading">
     <div class="section-header">
       <h2 id="references-heading">References</h2>
     </div>
-    <ol class="bibliography"><li><article class="pub" id="ott2025tectonic">
+    <ol class="bibliography"><li><article class="pub" id="chanda2026texbench">
+  <div class="pub-aside">
+    <a class="pub-thumb" href="/assets/pdf/TexBench.pdf" tabindex="-1" aria-hidden="true">
+      <img src="/assets/img/papers/chanda2026texbench.webp" alt="" width="360" height="466" loading="lazy" decoding="async"><span class="badge">VLDB</span>
+    </a>
+  </div>
+  <div class="pub-body">
+    <h3 class="pub-title"><a href="/assets/pdf/TexBench.pdf" class="no-underline">TexBench: A Unified Benchmarking Suite for Shifting Workloads</a></h3>
+    <p class="pub-authors">Abhishek Chanda<sup>*</sup>, <strong class="pub-me">Shubham Kaushik<sup>*</sup></strong>, Artem Lavrov, and Subhadeep Sarkar<span class="pub-note-inline">(* Joint first author)</span></p>
+    <p class="pub-meta"><em>52nd International Conference on Very Large Data Bases</em>, Sep 2026
+    </p>
+    <div class="pub-links">
+      <button class="chip" type="button" aria-expanded="false" aria-controls="chanda2026texbench-cite" data-toggle><svg class="icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M16 3a2 2 0 0 0-2 2v6a2 2 0 0 0 2 2 1 1 0 0 1 1 1v1a2 2 0 0 1-2 2 1 1 0 0 0-1 1v2a1 1 0 0 0 1 1 6 6 0 0 0 6-6V5a2 2 0 0 0-2-2zM5 3a2 2 0 0 0-2 2v6a2 2 0 0 0 2 2 1 1 0 0 1 1 1v1a2 2 0 0 1-2 2 1 1 0 0 0-1 1v2a1 1 0 0 0 1 1 6 6 0 0 0 6-6V5a2 2 0 0 0-2-2z"/></svg>
+ Cite</button>
+      <a class="chip" href="https://github.com/SSD-Brandeis/TexBench"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m16 18 6-6-6-6M8 6l-6 6 6 6"/></svg>
+ Code</a>
+      <a class="chip" href="/assets/slides/TexBench.pdf"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 3h20m-1 0v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V3m4 18 5-5 5 5"/></svg>
+ Slides</a>
+      <a class="chip" href="/assets/pdf/TexBenchPoster.pdf"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect width="18" height="18" x="3" y="3" rx="2"/><circle cx="9" cy="9" r="2"/><path d="m21 15-3.086-3.086a2 2 0 0 0-2.828 0L6 21"/></svg>
+ Poster</a>
+    </div>
+    <div class="pub-cite" id="chanda2026texbench-cite" hidden>
+      <button class="chip pub-copy" type="button" data-copy="chanda2026texbench-bibtex"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect width="14" height="14" x="8" y="8" rx="2"/><path d="M4 16a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2"/></svg>
+ <span>Copy</span></button>
+      <pre><code id="chanda2026texbench-bibtex">@article{chanda2026texbench,
+  title = {{TexBench: A Unified Benchmarking Suite for Shifting Workloads}},
+  author = {Chanda, Abhishek and Kaushik, Shubham and Lavrov, Artem and Sarkar, Subhadeep},
+  journal = {52nd International Conference on Very Large Data Bases},
+  month = sep,
+  year = {2026}
+}</code></pre>
+    </div>
+  </div>
+</article>
+</li>
+<li><article class="pub" id="kaushik2026texbenchllm">
+  <div class="pub-aside">
+    <a class="pub-thumb" href="/assets/pdf/TexBenchTPCTC.pdf" tabindex="-1" aria-hidden="true">
+      <img src="/assets/img/papers/kaushik2026texbenchllm.webp" alt="" width="360" height="466" loading="lazy" decoding="async"><span class="badge">TPCTC</span>
+    </a>
+  </div>
+  <div class="pub-body">
+    <h3 class="pub-title"><a href="/assets/pdf/TexBenchTPCTC.pdf" class="no-underline">TexBench: Harnessing LLMs for Efficient Key-Value Benchmarking</a></h3>
+    <p class="pub-authors"><strong class="pub-me">Shubham Kaushik<sup>*</sup></strong>, Abhishek Chanda<sup>*</sup>, and Subhadeep Sarkar<span class="pub-note-inline">(* Joint first author)</span></p>
+    <p class="pub-meta"><em>18th TPC Technology Conference on Performance Evaluation &amp; Benchmarking</em>, Sep 2026
+    </p>
+    <div class="pub-links">
+      <button class="chip" type="button" aria-expanded="false" aria-controls="kaushik2026texbenchllm-cite" data-toggle><svg class="icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M16 3a2 2 0 0 0-2 2v6a2 2 0 0 0 2 2 1 1 0 0 1 1 1v1a2 2 0 0 1-2 2 1 1 0 0 0-1 1v2a1 1 0 0 0 1 1 6 6 0 0 0 6-6V5a2 2 0 0 0-2-2zM5 3a2 2 0 0 0-2 2v6a2 2 0 0 0 2 2 1 1 0 0 1 1 1v1a2 2 0 0 1-2 2 1 1 0 0 0-1 1v2a1 1 0 0 0 1 1 6 6 0 0 0 6-6V5a2 2 0 0 0-2-2z"/></svg>
+ Cite</button>
+      <a class="chip" href="https://github.com/SSD-Brandeis/TexBench"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m16 18 6-6-6-6M8 6l-6 6 6 6"/></svg>
+ Code</a>
+      <a class="chip" href="/assets/slides/TexBench.pdf"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 3h20m-1 0v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V3m4 18 5-5 5 5"/></svg>
+ Slides</a>
+      <a class="chip" href="/assets/pdf/TexBenchPoster.pdf"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect width="18" height="18" x="3" y="3" rx="2"/><circle cx="9" cy="9" r="2"/><path d="m21 15-3.086-3.086a2 2 0 0 0-2.828 0L6 21"/></svg>
+ Poster</a>
+      <a class="chip" href="https://scholar.google.com/scholar?oi=bibs&hl=en&cites=4579985784733924539"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m22 7-8.5 8.5-5-5L2 17"/><path d="M16 7h6v6"/></svg>
+ Cited by 1</a>
+    </div>
+    <div class="pub-cite" id="kaushik2026texbenchllm-cite" hidden>
+      <button class="chip pub-copy" type="button" data-copy="kaushik2026texbenchllm-bibtex"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect width="14" height="14" x="8" y="8" rx="2"/><path d="M4 16a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2"/></svg>
+ <span>Copy</span></button>
+      <pre><code id="kaushik2026texbenchllm-bibtex">@article{kaushik2026texbenchllm,
+  title = {{TexBench: Harnessing LLMs for Efficient Key-Value Benchmarking}},
+  author = {Kaushik, Shubham and Chanda, Abhishek and Sarkar, Subhadeep},
+  journal = {18th TPC Technology Conference on Performance Evaluation \&amp; Benchmarking},
+  month = sep,
+  year = {2026},
+  publisher = {TPC}
+}</code></pre>
+    </div>
+  </div>
+</article>
+</li>
+<li><article class="pub" id="ott2025tectonic">
   <div class="pub-aside">
     <a class="pub-thumb" href="/assets/pdf/Tectonic.pdf" tabindex="-1" aria-hidden="true">
       <img src="/assets/img/papers/ott2025tectonic.webp" alt="" width="360" height="466" loading="lazy" decoding="async"><span class="badge">TPCTC</span>
