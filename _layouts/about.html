@@ -33,10 +33,11 @@ layout: default
   <section class="home-col" aria-labelledby="projects-heading">
     <h2 id="projects-heading">Projects</h2>
     <ul class="home-list">
-      {%- assign project_order = "FluiDB,Tectonic+,Mind the Buffer,TexBench,RangeReduce,Tectonic,LSM Memory Buffer,Flink Scheduler,Finding Unsafe Extensions" | split: "," %}
+      {%- assign project_order = "FluiDB,LearnedBuffer,LLMTuneLSM,Tectonic,RangeReduce,Flink Scheduler,Finding Unsafe Extensions" | split: "," %}
       {%- for title in project_order %}
         {%- assign project = site.projects | where: "title", title | first %}
-        {%- if project %}<li><a href="{{ project.url | relative_url }}">{{ project.title }}</a>{% if title == "Flink Scheduler" or title == "Finding Unsafe Extensions" %} <span class="project-tag">(class project)</span>{% endif %}</li>{%- endif %}
+        {%- if project %}<li><a href="{{ project.url | relative_url }}">{{ project.title }}</a>{% if title == "Flink Scheduler" or title == "Finding Unsafe Extensions" %} <span class="project-tag">(class project)</span>{% endif %}</li>
+        {%- endif %}
       {%- endfor %}
     </ul>
   </section>
@@ -45,7 +46,7 @@ layout: default
     <h2 id="highlights-heading">Highlights</h2>
     <ul class="home-list home-list-news">
       {%- assign news_items = site.news | sort: "date" | reverse %}
-      {%- for item in news_items limit: 6 %}
+      {%- for item in news_items limit: 4 %}
       <li>
         <span class="highlight-date">{{ item.date | date: "%b %Y" }}</span>
         <span class="highlight-text">

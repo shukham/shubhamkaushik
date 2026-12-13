@@ -75,12 +75,14 @@
 }
 
 .button-primary {
-  background: var(--color-text);
-  color: var(--color-bg);
+  background: var(--color-accent);
+  color: var(--color-accent-contrast);
+  border-color: var(--color-accent);
 
   &:hover {
-    background: color-mix(in srgb, var(--color-text) 82%, var(--color-bg));
-    color: var(--color-bg);
+    background: var(--color-accent-hover);
+    color: var(--color-accent-contrast);
+    border-color: var(--color-accent-hover);
   }
 }
 
