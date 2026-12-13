@@ -7,7 +7,7 @@ layout: default
 <article class="page">
   <header class="page-header">
     <h1 class="page-title">{{ page.title | escape_once }}</h1>
-    {%- if page.description %}
+    {%- if page.description and is_project == false %}
     <p class="page-lead">{{ page.description | escape_once }}</p>
     {%- endif %}
   </header>

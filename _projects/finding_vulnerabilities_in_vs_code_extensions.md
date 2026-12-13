@@ -1,6 +1,6 @@
 ---
 layout: page
-title: Finding Vulnerabilities
+title: Finding Unsafe Extensions
 description: An automated tool that found path traversal and Zip Slip vulnerabilities in 9 of 250 VS Code extensions.
 img: assets/img/cyber.png
 importance: 2
